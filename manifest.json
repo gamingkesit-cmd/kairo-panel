@@ -1,0 +1,12 @@
+{
+  "name": "KAIRO yapim paneli",
+  "short_name": "KAIRO",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04121F",
+  "theme_color": "#04121F",
+  "icons": [
+    { "src": "simge.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

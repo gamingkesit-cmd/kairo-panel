@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04121F">
+<title>KAIRO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="simge.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --dip:#04121F; --su:#071F30; --cizgi:#123247;
+  --isik:#3FF5D8; --kehribar:#FFB02E; --kirmizi:#FF5C6E;
+  --yazi:#E8F6FB; --sonuk:#7FA3B8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--dip);color:var(--yazi);
+  font:400 16px/1.5 "Bahnschrift","Segoe UI",system-ui,-apple-system,sans-serif;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  min-height:100vh;
+}
+.sar{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+
+/* Baslik: kanalin kendi gorsel kimligi — koyu su, turkuaz tarama cizgisi */
+header{padding:26px 0 22px;border-bottom:1px solid var(--cizgi);margin-bottom:26px;position:relative}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:64px;height:2px;background:var(--isik)}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:.22em}
+header p{margin:6px 0 0;color:var(--sonuk);font-size:13px;letter-spacing:.06em}
+
+h2{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--sonuk);margin:30px 0 12px}
+
+.kart{background:var(--su);border:1px solid var(--cizgi);border-radius:12px;padding:16px;margin-bottom:12px}
+.kart.vurgu{border-color:var(--isik)}
+
+.satir{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0}
+.satir+.satir{border-top:1px solid rgba(18,50,71,.7)}
+.satir b{font-weight:400;color:var(--sonuk);font-size:14px}
+.satir span{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+
+label{display:block;font-size:13px;color:var(--sonuk);margin:14px 0 6px}
+input[type=text],input[type=password],select{
+  width:100%;padding:13px 14px;background:var(--dip);color:var(--yazi);
+  border:1px solid var(--cizgi);border-radius:9px;font-size:16px;font-family:inherit;
+}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--isik);outline-offset:2px}
+
+.anahtar{display:flex;align-items:center;gap:12px;margin:18px 0 4px;cursor:pointer}
+.anahtar input{position:absolute;opacity:0;width:0}
+.kutu{width:50px;height:29px;border-radius:15px;background:var(--cizgi);position:relative;transition:background .18s;flex:none}
+.kutu::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:var(--sonuk);transition:transform .18s,background .18s}
+.anahtar input:checked+.kutu{background:rgba(255,176,46,.3)}
+.anahtar input:checked+.kutu::after{transform:translateX(21px);background:var(--kehribar)}
+.anahtar span{font-size:15px}
+
+button{
+  width:100%;padding:16px;margin-top:18px;border:0;border-radius:10px;
+  background:var(--isik);color:#042028;font:700 16px/1 inherit;letter-spacing:.04em;cursor:pointer;
+}
+button.ikincil{background:transparent;color:var(--isik);border:1px solid var(--cizgi)}
+button:disabled{opacity:.45;cursor:default}
+
+.rozet{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em}
+.calisiyor{background:rgba(63,245,216,.14);color:var(--isik)}
+.tamam{background:rgba(63,245,216,.14);color:var(--isik)}
+.hata{background:rgba(255,92,110,.16);color:var(--kirmizi)}
+.bekliyor{background:rgba(127,163,184,.14);color:var(--sonuk)}
+
+.not{color:var(--sonuk);font-size:13px;margin:10px 0 0}
+.hatayazi{color:var(--kirmizi);font-size:14px;margin-top:12px}
+a{color:var(--isik)}
+.gizle{display:none}
+.yukleniyor{color:var(--sonuk);font-size:14px;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="sar">
+
+<header>
+  <h1>KAIRO</h1>
+  <p id="altbaslik">yapim paneli</p>
+</header>
+
+<!-- ilk acilis: anahtar iste -->
+<section id="girisEkrani" class="gizle">
+  <div class="kart">
+    <h2 style="margin-top:0">BAGLANTI</h2>
+    <p class="not">Telefonunu depoya baglamak icin bir GitHub erisim anahtari gerekiyor.
+      GitHub &rarr; Settings &rarr; Developer settings &rarr; Fine-grained tokens.
+      Sadece <b>kairo-render</b> deposunu sec, yetki olarak
+      <b>Actions: Read and write</b> ve <b>Contents: Read</b> ver.</p>
+    <label for="anahtarKutu">Anahtar</label>
+    <input id="anahtarKutu" type="password" autocomplete="off" placeholder="github_pat_...">
+    <button id="baglaBtn">Bagla</button>
+    <p id="girisHata" class="hatayazi"></p>
+    <p class="not">Anahtar sadece bu telefonda saklanir, hicbir yere gonderilmez.
+      Bu anahtarla YouTube sifrelerine erisilemez.</p>
+  </div>
+</section>
+
+<!-- ana ekran -->
+<main id="anaEkran" class="gizle">
+
+  <h2>KANAL</h2>
+  <div class="kart" id="durumKart">
+    <div class="yukleniyor">okunuyor...</div>
+  </div>
+
+  <h2>YENI VIDEO</h2>
+  <div class="kart vurgu">
+    <label for="projeKutu">Proje</label>
+    <select id="projeKutu"><option>yukleniyor...</option></select>
+
+    <label for="adKutu">Cikti adi</label>
+    <input id="adKutu" type="text" placeholder="KAIRO_shorts_..." autocapitalize="off" autocorrect="off">
+
+    <label class="anahtar" for="yukleKutu">
+      <input id="yukleKutu" type="checkbox">
+      <span class="kutu"></span>
+      <span>Bitince YouTube'a yukle</span>
+    </label>
+
+    <button id="uretBtn">Uret</button>
+    <p id="uretHata" class="hatayazi"></p>
+  </div>
+
+  <h2>ISLER</h2>
+  <div id="islerKart"><div class="kart"><div class="yukleniyor">okunuyor...</div></div></div>
+
+  <button id="yetkiBtn" class="ikincil">YouTube yetkisini sina</button>
+  <button id="cikisBtn" class="ikincil">Anahtari sil</button>
+</main>
+
+</div>
+<script>
+const DEPO = "gamingkesit-cmd/kairo-render";
+const API  = "https://api.github.com/repos/" + DEPO;
+const $ = s => document.querySelector(s);
+let anahtar = localStorage.getItem("kairo_pat") || "";
+let sayac = null;
+
+async function gh(yol, secenek = {}) {
+  const c = await fetch(API + yol, {
+    ...secenek,
+    headers: {
+      Authorization: "Bearer " + anahtar,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(secenek.headers || {})
+    }
+  });
+  if (c.status === 401 || c.status === 403)
+    throw new Error("Anahtar gecersiz ya da yetkisi yetmiyor.");
+  if (!c.ok) throw new Error("GitHub " + c.status + ": " + (await c.text()).slice(0, 160));
+  return c.status === 204 ? null : c.json();
+}
+
+async function dosyaOku(yol) {
+  const d = await gh("/contents/" + yol);
+  return JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, "")))));
+}
+
+/* ---- ekran gecisleri ---- */
+function ekran(ad) {
+  $("#girisEkrani").classList.toggle("gizle", ad !== "giris");
+  $("#anaEkran").classList.toggle("gizle", ad !== "ana");
+}
+
+/* ---- kanal durumu: takvimden sonraki yayin ve bos slot ---- */
+async function durumCiz() {
+  try {
+    const t = await dosyaOku("rapor/takvim.json");
+    const slotlar = t.slotlar || [];
+    const bugun = new Date().toISOString().slice(0, 10);
+    const gelecek = slotlar.filter(s => s.tarih >= bugun);
+    const dolu = gelecek.filter(s => s.video || s.proje);
+    const bos  = gelecek.filter(s => !s.video && !s.proje);
+    const sira = dolu[0], ilkBos = bos[0];
+    $("#durumKart").innerHTML =
+      satir("Siradaki yayin", sira ? sira.tarih : "yok") +
+      satir("Planli video", dolu.length) +
+      satir("Ilk bos gun", ilkBos ? ilkBos.tarih : "yok") +
+      satir("Bos slot", bos.length);
+  } catch (e) {
+    $("#durumKart").innerHTML = '<p class="hatayazi">' + e.message + "</p>";
+  }
+}
+const satir = (a, b) => `<div class="satir"><b>${a}</b><span>${b}</span></div>`;
+
+/* ---- proje listesi ---- */
+async function projeleriCiz() {
+  try {
+    const d = await gh("/contents/proje");
+    const adlar = d.filter(x => x.type === "dir").map(x => x.name).sort();
+    $("#projeKutu").innerHTML = adlar.map(a => `<option>${a}</option>`).join("");
+    adCiz();
+  } catch (e) {
+    $("#projeKutu").innerHTML = `<option>${e.message}</option>`;
+  }
+}
+function adCiz() {
+  const p = $("#projeKutu").value || "";
+  $("#adKutu").value = p.startsWith("shorts-")
+    ? "KAIRO_shorts_" + p.replace(/^shorts-/, "")
+    : "KAIRO_" + p;
+}
+
+/* ---- calisan isler ---- */
+const ROZET = {
+  success:   ['tamam', 'BITTI'],
+  failure:   ['hata', 'HATA'],
+  cancelled: ['hata', 'IPTAL'],
+};
+async function islerCiz() {
+  try {
+    const d = await gh("/actions/runs?per_page=6");
+    const calisan = d.workflow_runs.some(r => r.status !== "completed");
+    $("#islerKart").innerHTML = d.workflow_runs.map(r => {
+      const [sinif, yazi] = r.status !== "completed"
+        ? (r.status === "queued" ? ["bekliyor", "SIRADA"] : ["calisiyor", "CALISIYOR"])
+        : (ROZET[r.conclusion] || ["bekliyor", (r.conclusion || "?").toUpperCase()]);
+      const ne = new Date(r.run_started_at || r.created_at);
+      return `<div class="kart">
+        <div class="satir" style="padding-top:0">
+          <b>${r.name}</b><span class="rozet ${sinif}">${yazi}</span>
+        </div>
+        <div class="satir">
+          <b>${ne.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})}</b>
+          <span><a href="${r.html_url}" target="_blank" rel="noopener">ayrinti</a></span>
+        </div></div>`;
+    }).join("");
+    // is varken sik, yokken seyrek bak
+    clearInterval(sayac);
+    sayac = setInterval(islerCiz, calisan ? 15000 : 60000);
+  } catch (e) {
+    $("#islerKart").innerHTML = '<div class="kart"><p class="hatayazi">' + e.message + "</p></div>";
+  }
+}
+
+/* ---- is baslatma ---- */
+async function akisCalistir(dosya, girdiler, btn, hataAlani) {
+  const eski = btn.textContent;
+  btn.disabled = true; btn.textContent = "baslatiliyor...";
+  if (hataAlani) hataAlani.textContent = "";
+  try {
+    await gh("/actions/workflows/" + dosya + "/dispatches", {
+      method: "POST",
+      body: JSON.stringify({ ref: "main", inputs: girdiler })
+    });
+    btn.textContent = "baslatildi";
+    setTimeout(islerCiz, 3000);
+  } catch (e) {
+    if (hataAlani) hataAlani.textContent = e.message;
+  } finally {
+    setTimeout(() => { btn.disabled = false; btn.textContent = eski; }, 2500);
+  }
+}
+
+/* ---- olaylar ---- */
+$("#baglaBtn").onclick = async () => {
+  const d = $("#anahtarKutu").value.trim();
+  if (!d) return;
+  anahtar = d;
+  $("#girisHata").textContent = "";
+  try {
+    await gh("");
+    localStorage.setItem("kairo_pat", d);
+    basla();
+  } catch (e) {
+    anahtar = "";
+    $("#girisHata").textContent = e.message;
+  }
+};
+$("#projeKutu").onchange = adCiz;
+$("#uretBtn").onclick = () => akisCalistir("uret.yml", {
+  proje: $("#projeKutu").value,
+  ad: $("#adKutu").value.trim(),
+  yukle: $("#yukleKutu").checked
+}, $("#uretBtn"), $("#uretHata"));
+$("#yetkiBtn").onclick = () => akisCalistir("yetki-testi.yml", {}, $("#yetkiBtn"), null);
+$("#cikisBtn").onclick = () => {
+  localStorage.removeItem("kairo_pat");
+  anahtar = ""; clearInterval(sayac); ekran("giris");
+};
+
+function basla() {
+  ekran("ana");
+  durumCiz(); projeleriCiz(); islerCiz();
+}
+anahtar ? basla() : ekran("giris");
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && anahtar) islerCiz();
+});
+</script>
+</body>
+</html>
